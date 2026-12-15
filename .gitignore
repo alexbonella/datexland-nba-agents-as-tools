@@ -5,3 +5,7 @@ __pycache__/
 .pytest_cache/
 .env
 eval/results/*.md
+
+# VS Code "App Modernization" extension scaffolding — unrelated to this
+# project, gets auto-created locally when the extension is installed.
+.github/modernize/

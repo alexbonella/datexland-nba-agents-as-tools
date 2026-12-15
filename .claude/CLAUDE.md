@@ -9,3 +9,7 @@ Rules live individually under `.claude/rules/`:
 ## Commits stay user-owned
 
 Claude stages and edits files; the user creates the actual commits. Before assuming any git identity is correct, verify `git config user.name` / `user.email` match the intended GitHub account.
+
+## Langfuse skill scope
+
+`.claude/skills/langfuse/` (vendored from https://github.com/langfuse/skills) is installed but scoped deliberately: use it only for production tracing setup/audit and building Langfuse dashboards, once this agent is actually deployed. Do NOT use it to touch `eval/routing_suite.py` — that stays a plain terminal/markdown eval on purpose, independent of Langfuse, for fast local routing checks before a PR.
