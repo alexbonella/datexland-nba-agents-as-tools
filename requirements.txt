@@ -1,0 +1,13 @@
+strands-agents==1.59.0
+boto3==1.43.111
+python-dotenv==1.2.4
+requests==2.34.2
+nba_api==1.11.4
+feedparser==6.0.11
+
+# OTel export to Langfuse Cloud (strands.telemetry.StrandsTelemetry uses this).
+# Must satisfy strands-agents' own opentelemetry-sdk>=1.30.0 floor.
+opentelemetry-exporter-otlp-proto-http==1.46.1
+
+# Langfuse SDK for observability dashboards and scoring
+langfuse>=3.0.0
