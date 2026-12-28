@@ -5,6 +5,7 @@ __pycache__/
 .pytest_cache/
 .env
 eval/results/*.md
+!eval/results/sample_run.md
 
 # Local-only: agent config, scaffolding and scratch validation notes
 .claude/
