@@ -6,6 +6,7 @@ __pycache__/
 .env
 eval/results/*.md
 
-# VS Code "App Modernization" extension scaffolding — unrelated to this
-# project, gets auto-created locally when the extension is installed.
-.github/modernize/
+# Local-only: agent config, scaffolding and scratch validation notes
+.claude/
+.github/
+LANGFUSE_VALIDATION.md

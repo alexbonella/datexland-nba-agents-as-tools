@@ -1,136 +1,140 @@
 # Langfuse Quickstart — NBA Agents as Tools
 
-## 1. Crear cuenta (1 minuto)
+## 1. Create an account (1 minute)
 
-1. Ve a https://cloud.langfuse.com/auth/sign-up
-2. Regístrate con email y contraseña (o Google/GitHub)
-3. Confirma tu email si es necesario
+1. Go to https://cloud.langfuse.com/auth/sign-up
+2. Sign up with email and password (or Google/GitHub)
+3. Confirm your email if prompted
 
-## 2. Obtener las claves API (2 minutos)
+## 2. Get your API keys (2 minutes)
 
-1. Entra a tu dashboard: https://cloud.langfuse.com
-2. Haz clic en **Settings** (esquina inferior izquierda)
-3. Abre la pestaña **API Keys**
-4. Copia:
+1. Open your dashboard: https://cloud.langfuse.com
+2. Click **Settings** (bottom-left corner)
+3. Open the **API Keys** tab
+4. Copy:
    - **Public Key** → `LANGFUSE_PUBLIC_KEY`
    - **Secret Key** → `LANGFUSE_SECRET_KEY`
 
-## 3. Configurar `.env` local (1 minuto)
+## 3. Configure your local `.env` (1 minute)
 
 ```bash
-# En la raíz del repo
-cat > .env << 'EOF'
+# From the repo root
+cp .env.example .env
+```
+
+Then fill in the keys:
+
+```bash
 AWS_REGION=us-east-1
 
-LANGFUSE_PUBLIC_KEY=pk_xxxx...
-LANGFUSE_SECRET_KEY=sk_xxxx...
+LANGFUSE_PUBLIC_KEY=pk-lf-...
+LANGFUSE_SECRET_KEY=sk-lf-...
 LANGFUSE_HOST=https://cloud.langfuse.com
 
 NBA_AGENT_DATA_SOURCE=nba_api
 NBA_AGENT_FAILURE_MODE=none
-EOF
 ```
 
-Reemplaza `pk_xxxx` y `sk_xxxx` con tus claves reales.
+Never commit `.env` — it is already in `.gitignore`.
 
-## 4. Ejecutar la app de demostración
+## 4. Run the demo app
 
 ```bash
 source .venv/bin/activate
 python3 -m src.main
 ```
 
-Verás en terminal:
-- 3 preguntas corriendo por el Supervisor
-- Cada una se delega a un specialist
-- Latencias de cada call
+In the terminal you will see:
+- 3 questions routed through the Supervisor
+- Each one delegated to a specialist
+- Latency for each call
 
-## 5. Ver los traces en Langfuse (en vivo)
+## 5. View traces in Langfuse (live)
 
-1. Abre https://cloud.langfuse.com en otra ventana
-2. Haz clic en **Traces** (panel izquierdo)
-3. Verás cada invocación del Supervisor como un árbol:
+1. Open https://cloud.langfuse.com in another window
+2. Click **Traces** (left panel)
+3. Each Supervisor invocation appears as a tree:
 
 ```
 Supervisor (top-level span)
-  ├─ games_agent (tool call, si aplica)
-  │  ├─ get_games / get_games_range (tool call dentro del agent)
+  ├─ games_agent (tool call, if applicable)
+  │  ├─ get_games / get_games_range (tool call inside the agent)
   │  └─ nba_api call (latency, tokens)
-  ├─ stats_agent (tool call, si aplica)
+  ├─ stats_agent (tool call, if applicable)
   │  └─ ...
   └─ ...
 ```
 
-Cada span muestra:
+Each span shows:
 - **Latency** (ms)
-- **Input tokens** / **Output tokens** (si Bedrock fue llamado)
+- **Input tokens** / **Output tokens** (if Bedrock was called)
 - **Status** (success/error)
-- **Atributos** (`agent.name`, `tool.name`, etc.)
+- **Attributes** (`agent.name`, `tool.name`, etc.)
 
-## 6. Qué esperar ver
+## 6. What to expect
 
-### Por pregunta:
-- **1 trace** = 1 invocación del Supervisor
-- **N spans anidados** = Supervisor → specialist → tools → model
+### Per question
+- **1 trace** = 1 Supervisor invocation
+- **N nested spans** = Supervisor → specialist → tools → model
 
-### Ejemplo: "What games were played on 2026-10-04?"
+### Example: "What games were played on 2026-10-04?"
 ```
 Trace ID: xxxxx | Duration: 2.345s | Status: success
 
 [Supervisor] → delegates to games_agent
   [games_agent] → runs with query
     [get_games] → calls nba_api
-      [Bedrock invoke] → Claude Haiku processes "What games were played..."
+      [Bedrock invoke] → model processes "What games were played..."
         Input: 4,892 tokens | Output: 234 tokens | Latency: 1.2s
       [nba_api call] → Stats.nba.com responds
         Latency: 456ms | Status: 200 OK
     [return] → 8 games for 2026-10-04
-  [return] → Supervisor summarizes and returns final answer
+  [return] → Supervisor summarizes and returns the final answer
 ```
 
-## 7. Edgecases: Entrada ambigua
+Numbers above are illustrative.
 
-Ejecuta el routing_suite para ver cómo se comporta con entradas vagas:
+## 7. Routing evaluation
+
+Run the routing suite to check whether the Supervisor delegates correctly, including out-of-domain questions:
 
 ```bash
 python3 -m eval.routing_suite
 ```
 
-Genera un archivo en `eval/results/YYYYMMDDTHHMMSSZ.md` con:
-- 8 casos de test
-- 2 de ellos son intencionalmente vagas (`"stats"`, `"Envíalo"`)
-- Tabla de pass/fail mostrando si el Supervisor pidió contexto en lugar de adivinar
+It writes `eval/results/YYYYMMDDTHHMMSSZ.md` with:
+- 8 test cases
+- 2 out-of-domain questions (e.g. weather, Taylor Swift) that should reach no specialist
+- A pass/fail table showing which specialist handled each question
 
-## Checklist antes de probar
+## Checklist
 
-- [ ] Cuenta en Langfuse Cloud creada
-- [ ] Keys copiadas a `.env`
-- [ ] `.venv` activado
-- [ ] `requirements.txt` instalado
-- [ ] Langfuse URL abierto en otra ventana
-- [ ] Listo: `python3 -m src.main`
+- [ ] Langfuse Cloud account created
+- [ ] Keys copied to `.env`
+- [ ] `.venv` activated
+- [ ] `requirements.txt` installed
+- [ ] Langfuse open in another window
+- [ ] Ready: `python3 -m src.main`
 
 ## Troubleshooting
 
-**Q: Ejecuté `python3 -m src.main` pero no aparece nada en Langfuse**
-- Verifica que `LANGFUSE_PUBLIC_KEY` y `LANGFUSE_SECRET_KEY` estén en `.env` (sin espacios, valores correctos)
-- Revisa la consola — si ves errores de conexión, el `.env` no se cargó o las keys son inválidas
-- Langfuse envía los traces asincronamente, puede tardar 5-10 segundos en aparecer
+**Q: I ran `python3 -m src.main` but nothing shows up in Langfuse**
+- Check that `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` are set in `.env` (no spaces, correct values)
+- Check the console — connection errors mean `.env` was not loaded or the keys are invalid
+- Langfuse receives traces asynchronously; they can take 5-10 seconds to appear
 
-**Q: Veo un error "LANGFUSE_PUBLIC_KEY not found"**
-- Asegúrate de que `.env` está en la raíz del repo (donde README.md)
-- Verifica que la línea sea exacta: `LANGFUSE_PUBLIC_KEY=pk_...` (sin comillas extras)
+**Q: I see an error "LANGFUSE_PUBLIC_KEY not found"**
+- Make sure `.env` is in the repo root (next to README.md)
+- Check the line format: `LANGFUSE_PUBLIC_KEY=pk-lf-...` (no extra quotes)
 
-**Q: ¿Se pueden ver los traces sin poner las keys?**
-- Sí — `src/main.py` tiene flag de "observability disabled" y sigue funcionando
-- Pero no verás nada en Langfuse (es el demo sin las traces)
+**Q: Can I run without the keys?**
+- Yes — `src/main.py` reports "observability disabled" and keeps working
+- You just won't see anything in Langfuse
 
-## Siguiente paso
+## Next steps
 
-Una vez que ves los traces en Langfuse:
-1. Haz clic en uno de los spans de un specialist
-2. Expande **Input** y **Output** para ver qué recibió exactamente el Bedrock
-3. Mira **Latency** por nivel (Supervisor vs. specialist vs. model)
-4. Revisa **eval/routing_suite.py** para ver si la delegación fue correcta
-
-Eso es todo lo que necesitas para empezar.
+Once you see traces in Langfuse:
+1. Click a specialist span
+2. Expand **Input** and **Output** to see exactly what Bedrock received
+3. Compare **Latency** per level (Supervisor vs. specialist vs. model)
+4. Review `eval/routing_suite.py` to check whether delegation was correct
