@@ -1,7 +1,7 @@
 """Routing-correctness evaluation: for each (question, expected_agent)
 case, run a fresh Supervisor and check whether DelegationTracker recorded
 a call to the expected specialist. This is the concrete answer to
-"Evaluar si el Supervisor delegó correctamente" (see DECISIONS.md) — a
+"evaluate whether the Supervisor delegated correctly" (see DECISIONS.md) — a
 reproducible pass/fail table, not a one-off manual read of the Langfuse
 UI.
 
