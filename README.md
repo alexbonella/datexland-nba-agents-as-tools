@@ -12,6 +12,9 @@ function:
 - **news_agent** — current NBA headlines, from ESPN (primary) and NBA.com
   (official, complementary) RSS feeds.
 
+> 📖 **Read the full write-up first:** [Agents as Tools: Your Supervisor's Tool List Is Its Team](https://builder.aws.com/content/3O7RUA1H3LWkoxKqdiMQDR0OqPG/agents-as-tools-your-supervisors-tool-list-is-its-team)
+> on AWS Builder Center. It explains *why* this design was chosen, and covers the traces, cost, and routing results behind this repo.
+
 ### What "Agents as Tools" means
 
 Each specialist is a full agent wrapped as a `@tool`: the Supervisor's tool
